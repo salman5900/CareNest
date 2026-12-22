@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — CareNest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/output.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/carenest.css' %}" />
+</head>
+<body class="bg-[#F7F9F8] text-[#0F2A3D] min-h-screen antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Dark Navy Brand Panel (matches Figma Screen 01) -->
+    <section class="lg:w-[620px] lg:shrink-0 bg-[#0F2A3D] text-white px-10 lg:px-14 py-12 flex flex-col justify-between gap-10">
+      <div class="flex flex-col gap-8">
+        <div class="inline-flex bg-white rounded-2xl px-4 py-2.5 self-start">
+          {% include "components/logo.html" %}
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <span class="inline-flex self-start px-3 py-1.5 rounded-full text-xs font-bold bg-[#0F766E] text-white">
+            Trusted Independent Living Support
+          </span>
+          <h1 class="text-[38px] lg:text-[42px] font-extrabold leading-[1.12] tracking-tight">
+            Safe daily care,<br />connected family,<br />peace of mind.
+          </h1>
+          <p class="text-base text-[#CBD5E1] max-w-md leading-relaxed">
+            Sign in directly to your CareNest workspace to request local helpers, track medicines, store health records, or respond to urgent SOS alerts.
+          </p>
+        </div>
+
+        <ul class="flex flex-col gap-4 pt-2">
+          <li class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div>
+              <div class="text-[15px] font-bold">Simple &amp; Accessible</div>
+              <div class="text-[13px] text-[#94A3B8]">Large readable text, calm colors, and one-tap SOS built for Elders.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div>
+              <div class="text-[15px] font-bold">Verified Local Helpers</div>
+              <div class="text-[13px] text-[#94A3B8]">Admin-checked helpers matched by service type, area, and availability.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div>
+              <div class="text-[15px] font-bold">Private Family Monitoring</div>
+              <div class="text-[13px] text-[#94A3B8]">Link securely with a short Family Code — zero public exposure.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="flex items-center gap-4 text-[13px]">
+        <a href="{% url 'core:about' %}" class="font-bold text-[#5EEAD4] hover:underline">About CareNest</a>
+        <span class="text-[#64748B]">•</span>
+        <span class="text-[#94A3B8]">Academic Demo (Localhost • SQLite)</span>
+      </div>
+    </section>
+
+    <!-- Right Auth Card Panel -->
+    <main class="flex-1 flex items-center justify-center p-6 lg:p-12">
+      <div class="w-full max-w-[500px] bg-white border border-[#E2E8F0] rounded-[20px] p-9 flex flex-col gap-6 shadow-xs">
+        <div>
+          <h2 class="text-[26px] font-bold text-[#0F2A3D] leading-tight">Sign in to CareNest</h2>
+          <p class="text-sm text-[#64748B] mt-1">Enter your email and password to open your dashboard.</p>
+        </div>
+
+        {% if messages %}
+          <div class="flex flex-col gap-2">
+            {% for message in messages %}
+              <div class="px-4 py-2.5 rounded-xl border text-sm font-medium {% if message.tags == 'error' %}bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]{% else %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E]{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" class="flex flex-col gap-4">
+          {% csrf_token %}
+
+          <div class="flex flex-col gap-1.5">
+            <label for="email-input" class="text-[13px] font-bold text-[#0F2A3D]">Email address</label>
+            <input id="email-input" name="email" type="email" required autocomplete="email" spellcheck="false"
+                   placeholder="you@example.com"
+                   class="w-full h-12 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-[15px] text-[#0F2A3D] focus:border-[#0F766E] focus:bg-white" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="password-input" class="text-[13px] font-bold text-[#0F2A3D]">Password</label>
+            <input id="password-input" name="password" type="password" required autocomplete="current-password"
+                   placeholder="••••••••"
+                   class="w-full h-12 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-[15px] text-[#0F2A3D] focus:border-[#0F766E] focus:bg-white" />
+          </div>
+
+          <button type="submit"
+                  class="w-full h-[50px] mt-1 rounded-[10px] bg-[#0F766E] hover:bg-[#115E59] text-white font-bold text-[15px] transition-colors cursor-pointer">
+            Sign In
+          </button>
+        </form>
+
+        <p class="text-center text-sm text-[#64748B]">
+          Don't have an account?
+          <a href="{% url 'accounts:register' %}" class="font-bold text-[#0F766E] hover:underline">Create an account →</a>
+        </p>
+      </div>
+    </main>
+  </div>
+  <script src="{% static 'js/carenest.js' %}"></script>
+</body>
+</html>

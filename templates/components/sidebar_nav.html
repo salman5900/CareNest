@@ -1,0 +1,121 @@
+{% with path=request.path %}
+  <a href="{% url 'core:dashboard' %}" title="Dashboard"
+     class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if path == '/dashboard/' %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span class="sidebar-text">{% if user.is_admin_user %}Overview{% else %}Dashboard{% endif %}</span>
+  </a>
+
+  {% if user.is_elder %}
+    <a href="{% url 'assistance:request_help' %}" title="Request Help"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/assistance/request/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      <span class="sidebar-text">Request Help</span>
+    </a>
+    <a href="{% url 'assistance:bookings_list' %}" title="My Bookings"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/assistance/bookings/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="sidebar-text">My Bookings</span>
+    </a>
+    <a href="{% url 'health:medicines' %}" title="Medicines"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/health/medicines/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+      <span class="sidebar-text">Medicines</span>
+    </a>
+    <a href="{% url 'health:appointments' %}" title="Appointments"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/health/appointments/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="sidebar-text">Appointments</span>
+    </a>
+    <a href="{% url 'health:records' %}" title="Health Records"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/health/records/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span class="sidebar-text">Health Records</span>
+    </a>
+    <a href="{% url 'accounts:family_links' %}" title="Family Link"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/accounts/family-links/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      <span class="sidebar-text">Family Link</span>
+    </a>
+    <a href="{% url 'safety:sos_list' %}" title="Emergency SOS"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border border-[#FECACA] bg-[#FEF2F2] text-[#DC2626] font-bold hover:bg-[#FEE2E2] transition-colors">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="sidebar-text">Emergency SOS</span>
+    </a>
+
+  {% elif user.is_helper %}
+    <a href="{% url 'assistance:bookings_list' %}" title="Visit Requests"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/assistance/bookings/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="sidebar-text">Visit Requests</span>
+    </a>
+    <a href="{% url 'safety:notifications' %}" title="Notifications"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/safety/notifications/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="sidebar-text">Notifications</span>
+    </a>
+    <a href="{% url 'accounts:helper_profile' %}" title="My Profile & ID"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/accounts/helper-profile/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="sidebar-text">My Profile &amp; ID</span>
+    </a>
+
+  {% elif user.is_family %}
+    <a href="{% url 'assistance:live_tracking' %}" title="Live Tracking"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/assistance/live-tracking/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="sidebar-text">Visit Map</span>
+    </a>
+    <a href="{% url 'health:medicines' %}" title="Medicines"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/health/medicines/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+      <span class="sidebar-text">Medicines</span>
+    </a>
+    <a href="{% url 'health:records' %}" title="Health Records"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/health/records/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span class="sidebar-text">Health Records</span>
+    </a>
+    <a href="{% url 'safety:notifications' %}" title="Alerts & Feed"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/safety/notifications/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="sidebar-text">Alerts &amp; Feed</span>
+    </a>
+    <a href="{% url 'accounts:family_links' %}" title="Linked Elders"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/accounts/family-links/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="sidebar-text">Linked Elders</span>
+    </a>
+    <a href="{% url 'safety:sos_list' %}" title="SOS Alerts"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border border-[#FECACA] bg-[#FEF2F2] text-[#DC2626] font-bold hover:bg-[#FEE2E2] transition-colors">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="sidebar-text">SOS Alerts</span>
+    </a>
+
+  {% else %}
+    <a href="{% url 'accounts:verify_helpers' %}" title="Helper Verification"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/accounts/verify-helpers/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="sidebar-text">Helper Verification</span>
+    </a>
+    <a href="{% url 'accounts:users_list' %}" title="Users & Roles"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/accounts/users/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="sidebar-text">Users &amp; Roles</span>
+    </a>
+    <a href="{% url 'assistance:bookings_list' %}" title="All Bookings"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border transition-colors {% if '/assistance/bookings/' in path %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] font-bold{% else %}border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8]{% endif %}">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="sidebar-text">All Bookings</span>
+    </a>
+    <a href="{% url 'safety:sos_list' %}" title="SOS Alerts"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border border-[#FECACA] bg-[#FEF2F2] text-[#DC2626] font-bold hover:bg-[#FEE2E2] transition-colors">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="sidebar-text">SOS Alerts</span>
+    </a>
+    <a href="/admin/" title="Django Admin"
+       class="sidebar-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm border border-transparent text-[#334155] font-medium hover:bg-[#F7F9F8] transition-colors">
+      <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="sidebar-text">Django Admin</span>
+    </a>
+  {% endif %}
+{% endwith %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Appointments — CareNest{% endblock %}
+{% block page_title %}Hospital Appointments{% endblock %}
+{% block page_subtitle %}Keep track of upcoming doctor visits and checkups.{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+  {% if user.is_elder %}
+    <section class="xl:col-span-4 bg-white border border-[#E2E8F0] rounded-2xl p-6">
+      <h2 class="text-base font-bold text-[#0F2A3D] mb-4">Add Appointment</h2>
+      <form method="post" class="flex flex-col gap-3">
+        {% csrf_token %}
+        <input name="doctor_name" required placeholder="Dr. Kavita Menon" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        <input name="hospital" required placeholder="City Care Clinic" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        <input name="date_time" type="datetime-local" required class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        <input name="purpose" placeholder="Cardiology check" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        <button type="submit" class="h-11 rounded-[10px] bg-[#0F766E] text-white text-sm font-bold cursor-pointer">Save Appointment</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="{% if user.is_elder %}xl:col-span-8{% else %}xl:col-span-12{% endif %} bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3">
+    <h2 class="text-base font-bold text-[#0F2A3D]">Upcoming Visits</h2>
+    {% for a in appointments %}
+      <div class="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-bold text-[#0F2A3D]">{{ a.doctor_name }} • {{ a.hospital }}</div>
+          <div class="text-xs text-[#475569]">{{ a.date_time|date:"D, d M Y • h:i A" }}{% if a.purpose %} • {{ a.purpose }}{% endif %}</div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-[#99F6E4] text-[#0F766E]">Scheduled</span>
+      </div>
+    {% empty %}
+      <p class="text-sm text-[#64748B]">No appointments scheduled yet.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

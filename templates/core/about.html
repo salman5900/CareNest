@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — CareNest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/output.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/carenest.css' %}" />
+</head>
+<body class="bg-[#F7F9F8] text-[#0F2A3D] min-h-screen flex items-center justify-center p-6">
+  <main class="w-full max-w-2xl bg-white border border-[#E2E8F0] rounded-2xl p-8 flex flex-col gap-5">
+    <div class="flex items-center justify-between gap-4">
+      {% include "components/logo.html" %}
+      <a href="{% url 'accounts:login' %}" class="h-10 px-4 rounded-[10px] bg-[#0F766E] text-white text-sm font-bold flex items-center">Sign In</a>
+    </div>
+    <h1 class="text-2xl font-bold">About CareNest — Independent Living Support</h1>
+    <p class="text-sm text-[#475569] leading-relaxed">
+      CareNest is a monolithic Django web application designed to help elderly adults live independently with safety and dignity. It brings together Elders, verified local Helpers, linked Family Members, and Administrators using clean, zero-cost web technologies.
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+      <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4"><strong>Assistance &amp; Voice:</strong> Request groceries, medicine pickup, or household help by form or Web Speech API.</div>
+      <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4"><strong>Smart Matching:</strong> Deterministic weighted scoring recommends verified local Helpers with clear reasons.</div>
+      <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4"><strong>Health &amp; Safety:</strong> Medicine reminders, appointments, private health records, and one-tap SOS alerts.</div>
+      <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4"><strong>Live Tracking:</strong> Free OpenStreetMap + Leaflet tracking for authorized Family Members during active visits.</div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Family Link — CareNest{% endblock %}
+{% block page_title %}{% if user.is_elder %}Family Link Code{% else %}Linked Elders{% endif %}{% endblock %}
+{% block page_subtitle %}{% if user.is_elder %}Share your short code only with trusted family members.{% else %}Enter an Elder's Family Link Code to safely monitor visits and alerts.{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+  {% if user.is_elder %}
+    <section class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-4">
+      <h2 class="text-lg font-bold">Your Private Family Link Code</h2>
+      <div class="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-5 text-center">
+        <div class="text-3xl font-extrabold tracking-widest text-[#0F766E]">{{ elder_profile.family_link_code }}</div>
+        <p class="text-xs text-[#475569] mt-2">Family members enter this code once to view your medicines, appointments, health records, and SOS alerts.</p>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="regenerate_code" />
+        <button type="submit" class="h-10 px-4 rounded-[10px] bg-white border border-[#CBD5E1] text-[#0F2A3D] text-sm font-bold cursor-pointer">Generate New Code</button>
+      </form>
+    </section>
+
+    <section class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3">
+      <h2 class="text-lg font-bold">Linked Family Members</h2>
+      {% for link in links %}
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold">{{ link.family_member.display_name }}</div>
+            <div class="text-xs text-[#64748B]">{{ link.relationship }} • {{ link.family_member.email }}</div>
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="revoke" />
+            <input type="hidden" name="link_id" value="{{ link.pk }}" />
+            <button type="submit" class="h-8 px-3 rounded-lg bg-white border border-[#CBD5E1] text-[#475569] text-xs font-bold cursor-pointer">Revoke</button>
+          </form>
+        </div>
+      {% empty %}
+        <p class="text-sm text-[#64748B]">No family members linked yet.</p>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-4">
+      <h2 class="text-lg font-bold">Link an Elder</h2>
+      <form method="post" class="flex flex-col gap-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="link_elder" />
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold">Family Link Code</label>
+          <input name="link_code" required placeholder="CN-4821" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm uppercase" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold">Relationship</label>
+          <input name="relationship" placeholder="Daughter / Son" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        </div>
+        <button type="submit" class="h-11 rounded-[10px] bg-[#0F766E] text-white text-sm font-bold cursor-pointer">Link Elder</button>
+      </form>
+    </section>
+
+    <section class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3">
+      <h2 class="text-lg font-bold">Currently Linked Elders</h2>
+      {% for link in links %}
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+          <div class="text-sm font-bold">{{ link.elder.display_name }}</div>
+          <div class="text-xs text-[#64748B]">{{ link.relationship }} • {{ link.elder.area|default:"Local Area" }}</div>
+        </div>
+      {% empty %}
+        <p class="text-sm text-[#64748B]">You haven't linked any Elder yet.</p>
+      {% endfor %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

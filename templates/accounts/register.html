@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — CareNest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/output.css' %}?v=4" />
+  <link rel="stylesheet" href="{% static 'css/carenest.css' %}?v=4" />
+</head>
+<body class="bg-[#F7F9F8] text-[#0F2A3D] min-h-screen antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Dark Navy Panel (kept identical to Login; text updates per selected role!) -->
+    <section class="lg:w-[620px] lg:shrink-0 bg-[#0F2A3D] text-white px-10 lg:px-14 py-12 flex flex-col justify-between gap-10">
+      <div class="flex flex-col gap-8">
+        <div class="inline-flex bg-white rounded-2xl px-4 py-2.5 self-start">
+          {% include "components/logo.html" %}
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <span id="reg-badge" class="inline-flex self-start px-3 py-1.5 rounded-full text-xs font-bold bg-[#0F766E] text-white">
+            Register as an Elder
+          </span>
+          <h1 id="reg-headline" class="text-[38px] lg:text-[42px] font-extrabold leading-[1.12] tracking-tight">
+            Independent living,<br />made calm<br />and safe.
+          </h1>
+          <p id="reg-desc" class="text-base text-[#CBD5E1] max-w-md leading-relaxed">
+            Create your CareNest account to request trusted local helpers, send voice notes, manage medicine schedules, and alert family in one tap.
+          </p>
+        </div>
+
+        <ul class="flex flex-col gap-4 pt-2">
+          <li class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4 text-white" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div>
+              <div id="reg-b1-title" class="text-[15px] font-bold">Request Help Easily</div>
+              <div id="reg-b1-desc" class="text-[13px] text-[#94A3B8]">Type, dictate, or record a voice note for groceries and pharmacy runs.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4 text-white" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div>
+              <div id="reg-b2-title" class="text-[15px] font-bold">Daily Reminders &amp; Records</div>
+              <div id="reg-b2-desc" class="text-[13px] text-[#94A3B8]">Keep medicines, appointments, and private medical files in one place.</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4 text-white" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div>
+              <div id="reg-b3-title" class="text-[15px] font-bold">Instant SOS Protection</div>
+              <div id="reg-b3-desc" class="text-[13px] text-[#94A3B8]">Alert linked family, nearby verified helpers, and Admins in seconds.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="flex items-center gap-4 text-[13px]">
+        <a href="{% url 'core:about' %}" class="font-bold text-[#5EEAD4] hover:underline">About CareNest</a>
+        <span class="text-[#64748B]">•</span>
+        <span class="text-[#94A3B8]">Academic Demo (Localhost • SQLite)</span>
+      </div>
+    </section>
+
+    <!-- Right Register Form Card (same placement as Login) -->
+    <main class="flex-1 flex items-center justify-center p-6 lg:p-12">
+      <div class="w-full max-w-[520px] bg-white border border-[#E2E8F0] rounded-[20px] p-8 lg:p-9 flex flex-col gap-5 shadow-xs">
+        <div>
+          <h2 class="text-[26px] font-bold text-[#0F2A3D] leading-tight">Create your account</h2>
+          <p class="text-sm text-[#64748B] mt-1">Select your role to get started with CareNest.</p>
+        </div>
+
+        {% if messages %}
+          <div class="flex flex-col gap-2" aria-live="polite">
+            {% for message in messages %}
+              <div class="px-4 py-2.5 rounded-xl border text-sm font-medium bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- Role Selector Tabs (updates left panel copy dynamically) -->
+        <div class="grid grid-cols-3 gap-1 bg-[#F1F5F4] p-1 rounded-xl" role="tablist" aria-label="Account role">
+          <button type="button" role="tab" aria-selected="{% if selected_role == 'ELDER' %}true{% else %}false{% endif %}" data-role-tab="ELDER" class="role-tab py-2.5 rounded-[9px] text-sm cursor-pointer {% if selected_role == 'ELDER' %}active{% endif %}">Elder</button>
+          <button type="button" role="tab" aria-selected="{% if selected_role == 'HELPER' %}true{% else %}false{% endif %}" data-role-tab="HELPER" class="role-tab py-2.5 rounded-[9px] text-sm cursor-pointer {% if selected_role == 'HELPER' %}active{% endif %}">Helper</button>
+          <button type="button" role="tab" aria-selected="{% if selected_role == 'FAMILY' %}true{% else %}false{% endif %}" data-role-tab="FAMILY" class="role-tab py-2.5 rounded-[9px] text-sm cursor-pointer {% if selected_role == 'FAMILY' %}active{% endif %}">Family</button>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="flex flex-col gap-4">
+          {% csrf_token %}
+          <input type="hidden" id="role-input" name="role" value="{{ selected_role }}" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1">
+              <label for="reg-name" class="text-[13px] font-bold">Full name</label>
+              <input id="reg-name" name="full_name" required placeholder="Ramesh Nair" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="reg-phone" class="text-[13px] font-bold">Phone</label>
+              <input id="reg-phone" name="phone" type="tel" placeholder="9845011122" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="reg-email" class="text-[13px] font-bold">Email address</label>
+            <input id="reg-email" name="email" type="email" required autocomplete="email" spellcheck="false" placeholder="you@example.com" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1">
+              <label for="reg-area" class="text-[13px] font-bold">Neighbourhood / Area</label>
+              <input id="reg-area" name="area" placeholder="Indiranagar" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="reg-password" class="text-[13px] font-bold">Password (6+ chars)</label>
+              <input id="reg-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="••••••••" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+            </div>
+          </div>
+
+          <!-- Extra Helper Fields -->
+          <div id="helper-extra-fields" class="{% if selected_role != 'HELPER' %}hidden{% endif %} flex flex-col gap-3 p-4 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE]">
+            <div class="text-xs font-bold text-[#1D4ED8]">Helper Details (reviewed by Admin before booking)</div>
+            <div class="flex flex-wrap gap-3 text-sm">
+              <label class="flex items-center gap-1.5"><input type="checkbox" name="services" value="GROCERIES" checked /> Groceries</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" name="services" value="MEDICINE" checked /> Medicine</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" name="services" value="HOUSEHOLD" /> Household</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" name="services" value="OTHER" /> Other</label>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="reg-id-proof" class="text-xs font-bold text-[#0F2A3D]">ID Proof (PDF/JPG/PNG, max 5 MB)</label>
+              <input id="reg-id-proof" type="file" name="id_proof" accept=".pdf,.jpg,.jpeg,.png" class="text-xs" />
+            </div>
+          </div>
+
+          <button id="reg-submit-btn" type="submit" class="h-12 rounded-[10px] bg-[#0F766E] hover:bg-[#115E59] text-white font-bold text-[15px] cursor-pointer transition-colors">
+            Create Elder Account
+          </button>
+        </form>
+
+        <p class="text-center text-sm text-[#64748B]">
+          Already have an account?
+          <a href="{% url 'accounts:login' %}" class="font-bold text-[#0F766E] hover:underline">← Back to Sign In</a>
+        </p>
+      </div>
+    </main>
+  </div>
+  <script src="{% static 'js/carenest.js' %}?v=4"></script>
+</body>
+</html>

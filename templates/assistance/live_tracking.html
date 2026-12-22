@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Visit Map — CareNest{% endblock %}
+{% block page_title %}Visit Map{% endblock %}
+{% block page_subtitle %}See both the Elder and assigned Helper locations on OpenStreetMap.{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />{% endblock %}
+
+{% block content %}
+<div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-4">
+  {% if active_booking %}
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <div>
+        <div class="text-base font-bold text-[#0F2A3D]">{{ active_booking.helper.display_name }} → {{ active_booking.elder.display_name }}</div>
+        <div class="text-xs text-[#64748B]">{{ active_booking.service_request.get_category_display }} • {{ active_booking.service_request.area }}</div>
+      </div>
+      <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]">{{ active_booking.get_status_display }}</span>
+    </div>
+    <div id="visit-overview-map" class="w-full h-[460px] rounded-xl border border-[#E2E8F0] bg-[#EEF4F2]"></div>
+    <p class="text-xs text-[#64748B]">Real-time live GPS tracking is noted as a future enhancement.</p>
+  {% else %}
+    <p class="text-sm text-[#64748B]">No Helper visit is currently active.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {% if active_booking %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+      (function () {
+        const homeLat = {{ active_booking.elder.elder_profile.home_lat|default:12.9716 }};
+        const homeLng = {{ active_booking.elder.elder_profile.home_lng|default:77.6412 }};
+        const helperLat = {{ active_booking.current_lat|default:12.9632 }};
+        const helperLng = {{ active_booking.current_lng|default:77.6295 }};
+        const map = L.map("visit-overview-map");
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "Tiles &copy; Esri",
+          maxZoom: 19,
+        }).addTo(map);
+        const hPin = L.circleMarker([homeLat, homeLng], { radius: 10, color: "#fff", weight: 3, fillColor: "#1D4ED8", fillOpacity: 1 }).addTo(map).bindPopup("{{ active_booking.elder.display_name }}");
+        const mPin = L.circleMarker([helperLat, helperLng], { radius: 10, color: "#fff", weight: 3, fillColor: "#0F766E", fillOpacity: 1 }).addTo(map).bindPopup("{{ active_booking.helper.display_name }} (Helper)");
+        L.polyline([[helperLat, helperLng], [homeLat, homeLng]], { color: "#0F766E", weight: 3, dashArray: "6 6" }).addTo(map);
+        map.fitBounds(L.featureGroup([hPin, mPin]).getBounds().pad(0.35));
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

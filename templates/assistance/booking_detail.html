@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ booking.pk }} — CareNest{% endblock %}
+{% block page_title %}Booking #{{ booking.pk }} • {{ booking.service_request.get_category_display }}{% endblock %}
+{% block page_subtitle %}{{ booking.service_request.area }} • {{ booking.service_request.preferred_time }}{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+  <!-- Left: Booking Status, Details & Voice Note -->
+  <section class="xl:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-5">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <div class="text-base font-bold text-[#0F2A3D]">{{ booking.helper.display_name }} → {{ booking.elder.display_name }}</div>
+        <div class="text-xs text-[#64748B]">Created via {{ booking.service_request.get_created_via_display }}</div>
+      </div>
+      <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]">{{ booking.get_status_display }}</span>
+    </div>
+
+    <div class="grid grid-cols-4 gap-2 text-center">
+      <div class="py-2 rounded-lg text-xs font-bold {% if booking.step_index >= 1 %}bg-[#0F766E] text-white{% else %}bg-[#F1F5F4] text-[#64748B]{% endif %}">1. Requested</div>
+      <div class="py-2 rounded-lg text-xs font-bold {% if booking.step_index >= 2 %}bg-[#0F766E] text-white{% else %}bg-[#F1F5F4] text-[#64748B]{% endif %}">2. Accepted</div>
+      <div class="py-2 rounded-lg text-xs font-bold {% if booking.step_index >= 3 %}bg-[#0F766E] text-white{% else %}bg-[#F1F5F4] text-[#64748B]{% endif %}">3. In Progress</div>
+      <div class="py-2 rounded-lg text-xs font-bold {% if booking.step_index >= 4 %}bg-[#0F766E] text-white{% else %}bg-[#F1F5F4] text-[#64748B]{% endif %}">4. Completed</div>
+    </div>
+
+    <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 text-sm text-[#334155]">
+      <div class="text-xs font-bold text-[#64748B] mb-1">Request Details</div>
+      {{ booking.service_request.details }}
+    </div>
+
+    {% if booking.service_request.voice_note %}
+      <div class="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-4 flex flex-col gap-2">
+        <div class="text-xs font-bold text-[#1D4ED8]">Elder's Voice Note</div>
+        <audio controls src="{% url 'assistance:download_voice_note' booking.pk %}" class="w-full h-9"></audio>
+      </div>
+    {% endif %}
+
+    <div class="flex flex-wrap gap-2.5">
+      {% if user.pk == booking.helper_id and booking.status == 'REQUESTED' %}
+        <form method="post" action="{% url 'assistance:update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="ACCEPTED" /><button class="h-10 px-4 rounded-[10px] bg-[#0F766E] text-white text-sm font-bold cursor-pointer">Accept</button></form>
+        <form method="post" action="{% url 'assistance:update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="DECLINED" /><button class="h-10 px-4 rounded-[10px] bg-white border border-[#CBD5E1] text-[#475569] text-sm font-bold cursor-pointer">Decline</button></form>
+      {% endif %}
+      {% if user.pk == booking.helper_id and booking.status == 'ACCEPTED' %}
+        <form method="post" action="{% url 'assistance:update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="IN_PROGRESS" /><button class="h-10 px-4 rounded-[10px] bg-[#0F766E] text-white text-sm font-bold cursor-pointer">Start Visit</button></form>
+      {% endif %}
+      {% if user.pk == booking.helper_id or user.is_admin_user %}
+        {% if booking.status == 'IN_PROGRESS' %}
+          <form method="post" action="{% url 'assistance:update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED" /><button class="h-10 px-4 rounded-[10px] bg-[#0F2A3D] text-white text-sm font-bold cursor-pointer">Mark Completed</button></form>
+        {% endif %}
+      {% endif %}
+      <a href="{% url 'assistance:bookings_list' %}" class="h-10 px-4 rounded-[10px] bg-white border border-[#CBD5E1] text-[#0F2A3D] text-sm font-bold flex items-center">← All Bookings</a>
+    </div>
+  </section>
+
+  <!-- Right: Shared OpenStreetMap showing BOTH Elder & Helper -->
+  <section class="xl:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3.5">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <h2 class="text-base font-bold text-[#0F2A3D]">Visit Map • OpenStreetMap</h2>
+      <div class="flex items-center gap-3 text-xs font-medium text-[#475569]">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]"></span>Elder ({{ booking.elder.first_name }})</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span>Helper ({{ booking.helper.first_name }})</span>
+      </div>
+    </div>
+    <div id="booking-visit-map" class="w-full h-[380px] rounded-xl border border-[#E2E8F0] bg-[#EEF4F2]"></div>
+    <p class="text-xs text-[#64748B]">Shows {{ booking.helper.display_name }}'s starting neighbourhood and {{ booking.elder.display_name }}'s address ({{ elder_profile.address|default:booking.service_request.area }}). Real-time live GPS tracking is planned as a future enhancement.</p>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    (function () {
+      const homeLat = {{ elder_profile.home_lat|default:12.9716 }};
+      const homeLng = {{ elder_profile.home_lng|default:77.6412 }};
+      const helperLat = {{ booking.current_lat|default:12.9632 }};
+      const helperLng = {{ booking.current_lng|default:77.6295 }};
+
+      const map = L.map("booking-visit-map");
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 19,
+      }).addTo(map);
+
+      const homePin = L.circleMarker([homeLat, homeLng], {
+        radius: 10, color: "#FFFFFF", weight: 3, fillColor: "#1D4ED8", fillOpacity: 1
+      }).addTo(map).bindPopup("<strong>{{ booking.elder.display_name }}</strong><br/>{{ booking.service_request.area }}");
+
+      const helperPin = L.circleMarker([helperLat, helperLng], {
+        radius: 10, color: "#FFFFFF", weight: 3, fillColor: "#0F766E", fillOpacity: 1
+      }).addTo(map).bindPopup("<strong>{{ booking.helper.display_name }} (Helper)</strong><br/>{{ booking.helper.area|default:'Nearby' }}");
+
+      L.polyline([[helperLat, helperLng], [homeLat, homeLng]], { color: "#0F766E", weight: 3, dashArray: "6 6" }).addTo(map);
+      map.fitBounds(L.featureGroup([homePin, helperPin]).getBounds().pad(0.35));
+    })();
+  </script>
+{% endblock %}

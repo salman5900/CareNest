@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}My Profile & ID — CareNest{% endblock %}
+{% block page_title %}My Helper Profile &amp; ID{% endblock %}
+{% block page_subtitle %}Manage your photo, contact info, services, and verification documents.{% endblock %}
+
+{% block topbar_actions %}
+  <form method="post" action="{% url 'accounts:helper_profile' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="toggle_availability" />
+    <input type="hidden" name="next" value="{% url 'accounts:helper_profile' %}" />
+    <button type="submit" class="h-9 px-4 rounded-[10px] text-[13px] font-bold cursor-pointer transition-colors {% if profile.is_available %}bg-[#0F766E] text-white hover:bg-[#115E59]{% else %}bg-white border border-[#CBD5E1] text-[#475569] hover:bg-[#F8FAFC]{% endif %}">
+      {% if profile.is_available %}Available Now{% else %}Paused{% endif %}
+    </button>
+  </form>
+{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+  {% csrf_token %}
+
+  <!-- Left Identity Summary Card -->
+  <section class="xl:col-span-4 bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden flex flex-col">
+    <div class="h-20 bg-[#0F2A3D] relative">
+      <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 80% 30%, #0F766E 0%, transparent 65%);"></div>
+    </div>
+
+    <div class="px-5 pb-5 flex flex-col items-center text-center -mt-10 relative">
+      <div class="relative group">
+        {% if user.avatar %}
+          <img id="avatar-preview" src="{% url 'accounts:user_avatar' user.pk %}" alt="{{ user.display_name }}" width="80" height="80"
+               class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-sm bg-[#0F2A3D]" />
+        {% else %}
+          <div id="avatar-fallback" class="w-20 h-20 rounded-full bg-[#0F2A3D] text-white text-xl font-extrabold flex items-center justify-center border-4 border-white shadow-sm">
+            {{ user.initials }}
+          </div>
+          <img id="avatar-preview" src="" alt="{{ user.display_name }}" width="80" height="80"
+               class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-sm hidden" />
+        {% endif %}
+
+        <label for="avatar-input" title="Upload profile photo"
+               class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#0F766E] hover:bg-[#115E59] text-white border-2 border-white flex items-center justify-center cursor-pointer shadow-xs transition-colors">
+          <svg class="w-3.5 h-3.5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </label>
+        <input id="avatar-input" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+      </div>
+
+      <h2 class="text-lg font-bold text-[#0F2A3D] mt-2.5">{{ user.display_name }}</h2>
+      <p class="text-xs text-[#64748B]">{{ user.email }}</p>
+
+      <div class="mt-2">
+        {% if profile.verification_status == 'VERIFIED' %}
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDF4] border border-[#86EFAC] text-[#15803D]">
+            Verified Helper ✓
+          </span>
+        {% elif profile.verification_status == 'REJECTED' %}
+          <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-[#F1F5F4] text-[#475569]">Verification Rejected</span>
+        {% else %}
+          <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-[#FFFBEB] border border-[#FCD34D] text-[#B45309]">Pending Admin Review</span>
+        {% endif %}
+      </div>
+
+      <label for="avatar-input" class="mt-2 text-xs font-bold text-[#0F766E] hover:underline cursor-pointer">
+        Change profile photo
+      </label>
+
+      <div class="grid grid-cols-2 gap-2.5 w-full mt-4 pt-4 border-t border-[#E2E8F0]">
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
+          <div class="text-lg font-extrabold text-[#0F2A3D]">{{ profile.completed_visits }}</div>
+          <div class="text-[11px] font-medium text-[#64748B]">Completed Visits</div>
+        </div>
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
+          <div class="text-lg font-extrabold text-[#15803D]">{{ profile.rating }} ★</div>
+          <div class="text-[11px] font-medium text-[#64748B]">Average Rating</div>
+        </div>
+      </div>
+
+      <div class="w-full mt-3 bg-[#F0FDFA] border border-[#99F6E4] rounded-xl p-3 text-left flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-[#0F766E]">Identity Proof</div>
+          <div class="text-[11px] text-[#475569] truncate">
+            {% if profile.id_proof %}Document uploaded securely{% else %}No ID document uploaded yet{% endif %}
+          </div>
+        </div>
+        {% if profile.id_proof %}
+          <a href="{% url 'accounts:download_id_proof' profile.pk %}" class="px-2.5 py-1 rounded-lg bg-white border border-[#99F6E4] text-[#0F766E] text-xs font-bold shrink-0 hover:underline">View</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Editable Details Card -->
+  <section class="xl:col-span-8 bg-white border border-[#E2E8F0] rounded-2xl p-5 flex flex-col gap-3.5">
+    <div>
+      <h3 class="text-base font-bold text-[#0F2A3D]">Personal &amp; Service Details</h3>
+      <p class="text-xs text-[#64748B]">Elders see your photo, name, service area, and bio when choosing a Helper.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1">
+        <label for="prof-name" class="text-xs font-bold text-[#0F2A3D]">Full Name</label>
+        <input id="prof-name" name="full_name" value="{{ user.display_name }}" class="h-10 px-3 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:bg-white focus:border-[#0F766E]" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="prof-email" class="text-xs font-bold text-[#0F2A3D]">Email Address</label>
+        <input id="prof-email" value="{{ user.email }}" disabled class="h-10 px-3 rounded-[10px] bg-[#F1F5F4] border border-[#E2E8F0] text-sm text-[#64748B]" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="prof-area" class="text-xs font-bold text-[#0F2A3D]">Area / Locality</label>
+        <input id="prof-area" name="area" value="{{ user.area }}" placeholder="Indiranagar" class="h-10 px-3 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:bg-white focus:border-[#0F766E]" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="prof-phone" class="text-xs font-bold text-[#0F2A3D]">Phone Number</label>
+        <input id="prof-phone" name="phone" type="tel" value="{{ user.phone }}" placeholder="9845044455" class="h-10 px-3 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:bg-white focus:border-[#0F766E]" />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <div class="text-xs font-bold text-[#0F2A3D]">Services Offered</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <label class="cursor-pointer">
+          <input type="checkbox" name="services" value="GROCERIES" class="sr-only peer" {% if 'GROCERIES' in profile.service_list %}checked{% endif %} />
+          <span class="block text-center py-2 px-3 rounded-[10px] text-xs font-bold border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] peer-checked:bg-[#F0FDFA] peer-checked:border-[#0F766E] peer-checked:text-[#0F766E] transition-colors">Groceries</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="checkbox" name="services" value="MEDICINE" class="sr-only peer" {% if 'MEDICINE' in profile.service_list %}checked{% endif %} />
+          <span class="block text-center py-2 px-3 rounded-[10px] text-xs font-bold border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] peer-checked:bg-[#F0FDFA] peer-checked:border-[#0F766E] peer-checked:text-[#0F766E] transition-colors">Medicine</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="checkbox" name="services" value="HOUSEHOLD" class="sr-only peer" {% if 'HOUSEHOLD' in profile.service_list %}checked{% endif %} />
+          <span class="block text-center py-2 px-3 rounded-[10px] text-xs font-bold border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] peer-checked:bg-[#F0FDFA] peer-checked:border-[#0F766E] peer-checked:text-[#0F766E] transition-colors">Household</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="checkbox" name="services" value="OTHER" class="sr-only peer" {% if 'OTHER' in profile.service_list %}checked{% endif %} />
+          <span class="block text-center py-2 px-3 rounded-[10px] text-xs font-bold border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] peer-checked:bg-[#F0FDFA] peer-checked:border-[#0F766E] peer-checked:text-[#0F766E] transition-colors">Other</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="prof-bio" class="text-xs font-bold text-[#0F2A3D]">Short Bio</label>
+      <textarea id="prof-bio" name="bio" rows="2" placeholder="Tell Elders a little about your experience helping in the neighbourhood." class="px-3 py-2 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:bg-white focus:border-[#0F766E]">{{ profile.bio }}</textarea>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="prof-id-proof" class="text-xs font-bold text-[#0F2A3D]">Update ID Proof Document</label>
+      <div class="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="text-xs text-[#475569]">
+          <span class="font-bold text-[#0F2A3D]">PDF, JPG, or PNG (max 5 MB)</span> — stored privately for Admin verification.
+        </div>
+        <input id="prof-id-proof" type="file" name="id_proof" accept=".pdf,.jpg,.jpeg,.png" class="text-xs file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#0F2A3D] file:text-white file:font-bold file:cursor-pointer" />
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2.5 pt-2.5 border-t border-[#E2E8F0]">
+      <a href="{% url 'core:dashboard' %}" class="h-10 px-4 rounded-[10px] bg-white border border-[#CBD5E1] text-[#0F2A3D] text-sm font-bold flex items-center hover:bg-[#F8FAFC]">Cancel</a>
+      <button type="submit" class="h-10 px-5 rounded-[10px] bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-bold cursor-pointer transition-colors">Save Profile Changes</button>
+    </div>
+  </section>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const input = document.getElementById("avatar-input");
+    const preview = document.getElementById("avatar-preview");
+    const fallback = document.getElementById("avatar-fallback");
+    if (!input || !preview) return;
+    input.addEventListener("change", function () {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      preview.src = URL.createObjectURL(file);
+      preview.classList.remove("hidden");
+      if (fallback) fallback.classList.add("hidden");
+    });
+  })();
+</script>
+{% endblock %}

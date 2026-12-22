@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Request Assistance — CareNest{% endblock %}
+{% block page_title %}Request Assistance{% endblock %}
+{% block page_subtitle %}Type, dictate, or record a voice note — then choose an available verified Helper.{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+  <!-- Left: Service Request + Speech-to-Text + Voice Note Recorder -->
+  <section class="xl:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-4">
+    <h2 class="text-[17px] font-bold text-[#0F2A3D]">1. Describe Your Request</h2>
+
+    <!-- Speech-to-Text (Web Speech API) -->
+    <div class="rounded-[14px] bg-[#F0FDFA] border border-[#99F6E4] p-4 flex items-center gap-3.5">
+      <button id="voice-mic-btn" type="button" aria-label="Dictate request with speech-to-text"
+              class="w-11 h-11 rounded-full bg-[#0F766E] hover:bg-[#115E59] text-white flex items-center justify-center shrink-0 cursor-pointer transition-shadow" title="Speak to fill text">
+        <svg class="w-5 h-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      </button>
+      <div class="min-w-0">
+        <div class="text-sm font-bold text-[#0F766E]">Speech-to-Text</div>
+        <div id="voice-status" class="text-xs text-[#475569]">Tap mic to speak your request into the box below.</div>
+      </div>
+    </div>
+
+    <!-- Voice Note Recorder (MediaRecorder API) -->
+    <div class="rounded-[14px] bg-[#EFF6FF] border border-[#BFDBFE] p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-bold text-[#1D4ED8]">Record a Voice Note</div>
+          <div id="voice-note-status" class="text-xs text-[#475569]">Attach an audio message for your Helper to listen to.</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="record-start-btn" type="button" class="h-9 px-3.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold cursor-pointer">
+            Record
+          </button>
+          <button id="record-stop-btn" type="button" disabled class="h-9 px-3.5 rounded-lg bg-white border border-[#CBD5E1] text-[#334155] text-xs font-bold cursor-pointer disabled:opacity-40">
+            Stop
+          </button>
+        </div>
+      </div>
+      <audio id="voice-note-preview" controls class="w-full h-9 hidden"></audio>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {% for value, label in categories %}
+          <label class="cursor-pointer">
+            <input type="radio" name="category_choice" value="{{ value }}" class="sr-only peer" {% if category == value %}checked{% endif %} onchange="document.querySelectorAll('.sync-category').forEach(el => el.value = this.value)" />
+            <span class="block text-center py-2.5 px-2 rounded-[10px] text-xs font-bold border border-[#CBD5E1] bg-[#F8FAFC] text-[#334155] peer-checked:bg-[#0F766E] peer-checked:border-[#0F766E] peer-checked:text-white">
+              {% if value == 'GROCERIES' %}Groceries{% elif value == 'MEDICINE' %}Medicine{% elif value == 'HOUSEHOLD' %}Household{% else %}Other{% endif %}
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="request-area" class="text-[13px] font-bold text-[#0F2A3D]">Area / Neighbourhood</label>
+        <input id="request-area" value="{{ area }}" oninput="document.querySelectorAll('.sync-area').forEach(el => el.value = this.value)"
+               class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="request-time" class="text-[13px] font-bold text-[#0F2A3D]">Preferred Date &amp; Time</label>
+        <input id="request-time" value="{{ preferred_time }}" oninput="document.querySelectorAll('.sync-time').forEach(el => el.value = this.value)"
+               class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="request-details" class="text-[13px] font-bold text-[#0F2A3D]">Details / List</label>
+        <textarea id="request-details" rows="3" placeholder="Milk (2L), whole wheat bread, and prescription from Apollo Pharmacy."
+                  oninput="document.querySelectorAll('.sync-details').forEach(el => el.value = this.value)"
+                  class="p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm">{{ details }}</textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: Available Verified Helpers (No AI jargon) -->
+  <section class="xl:col-span-7 flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-[17px] font-bold text-[#0F2A3D]">2. Available Verified Helpers</h2>
+      <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDF4] text-[#15803D]">{{ verified_helpers|length }} Verified</span>
+    </div>
+
+    {% for helper in verified_helpers %}
+      <article class="bg-white rounded-2xl p-5 border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-full bg-[#0F2A3D] text-white text-sm font-bold flex items-center justify-center shrink-0">
+            {{ helper.user.initials }}
+          </div>
+          <div>
+            <h3 class="text-[15px] font-bold text-[#0F2A3D]">{{ helper.user.display_name }}</h3>
+            <p class="text-xs text-[#475569]">{{ helper.user.area|default:"Local Area" }} • {{ helper.service_labels }} • ★ {{ helper.rating }}</p>
+            {% if helper.bio %}
+              <p class="text-xs text-[#64748B] mt-0.5">{{ helper.bio|truncatechars:90 }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'assistance:create_booking' %}" enctype="multipart/form-data" class="shrink-0">
+          {% csrf_token %}
+          <input type="hidden" name="helper_id" value="{{ helper.pk }}" />
+          <input type="hidden" name="category" class="sync-category" value="{{ category }}" />
+          <input type="hidden" name="area" class="sync-area" value="{{ area }}" />
+          <input type="hidden" name="preferred_time" class="sync-time" value="{{ preferred_time }}" />
+          <input type="hidden" name="details" class="sync-details" value="{{ details }}" />
+          <input type="hidden" name="created_via" class="sync-via" value="{{ created_via }}" />
+          <input type="file" name="voice_note" class="hidden voice-note-file-input" />
+          <button type="submit" class="h-10 px-5 rounded-[10px] bg-[#0F766E] hover:bg-[#115E59] text-white text-[13px] font-bold cursor-pointer">
+            Book Helper
+          </button>
+        </form>
+      </article>
+    {% empty %}
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 text-sm text-[#475569]">
+        No verified Helpers are available yet. Ask an Admin to verify a Helper account.
+      </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

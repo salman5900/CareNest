@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Bookings — CareNest{% endblock %}
+{% block page_title %}Bookings{% endblock %}
+{% block page_subtitle %}Track every service request from Requested to Completed.{% endblock %}
+
+{% block content %}
+<div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3">
+  {% for b in bookings %}
+    <a href="{% url 'assistance:booking_detail' b.pk %}" class="bg-[#F8FAFC] hover:border-[#0F766E] border border-[#E2E8F0] rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+      <div>
+        <div class="text-sm font-bold text-[#0F2A3D]">{{ b.service_request.get_category_display }} • {{ b.elder.display_name }} → {{ b.helper.display_name }}</div>
+        <div class="text-xs text-[#64748B]">{{ b.service_request.area }} • {{ b.service_request.preferred_time }}</div>
+      </div>
+      <span class="px-3 py-1 rounded-full text-xs font-bold self-start sm:self-auto {% if b.status == 'IN_PROGRESS' %}bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4]{% elif b.status == 'COMPLETED' %}bg-[#F0FDF4] text-[#15803D]{% elif b.status == 'REQUESTED' %}bg-[#FFFBEB] text-[#B45309]{% else %}bg-[#F1F5F4] text-[#475569]{% endif %}">
+        {{ b.get_status_display }}
+      </span>
+    </a>
+  {% empty %}
+    <p class="text-sm text-[#64748B]">No bookings found yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

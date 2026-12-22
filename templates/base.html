@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CareNest — Independent Living Support{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/output.css' %}?v=5" />
+  <link rel="stylesheet" href="{% static 'css/carenest.css' %}?v=5" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-[#F7F9F8] text-[#0F2A3D] antialiased">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0F766E] focus:text-white focus:font-bold">Skip to main content</a>
+  <div id="app-shell" class="min-h-screen flex">
+    <!-- Left Sidebar (Open 264px <-> Collapsed 80px) -->
+    <aside class="app-sidebar bg-white border-r border-[#E2E8F0] flex flex-col py-5 px-4 gap-4 sticky top-0 h-screen shrink-0 z-20">
+      <div class="flex flex-col gap-2.5 px-1">
+        <div class="sidebar-top-row flex items-center justify-between gap-2">
+          {% include "components/logo.html" %}
+          <button id="sidebar-toggle-btn" type="button" aria-expanded="true" aria-label="Collapse or expand navigation menu" title="Collapse or expand menu"
+                  class="sidebar-toggle-btn w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] hover:bg-[#F0FDFA] hover:text-[#0F766E] hover:border-[#99F6E4] flex items-center justify-center shrink-0 transition-colors cursor-pointer">
+            <svg class="icon-collapse w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><path d="m16 15-3-3 3-3"/></svg>
+            <svg class="icon-expand w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><path d="m14 9 3 3-3 3"/></svg>
+          </button>
+        </div>
+        <div class="sidebar-role-badge">
+          {% if user.is_elder %}
+            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] text-[#0F766E]">Elder Portal</span>
+          {% elif user.is_helper %}
+            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-[#EFF6FF] text-[#1D4ED8]">Helper Portal</span>
+          {% elif user.is_family %}
+            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFFBEB] text-[#B45309]">Family Portal</span>
+          {% else %}
+            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-[#F1F5F4] text-[#0F2A3D]">Admin Portal</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 flex flex-col gap-1 overflow-y-auto pt-1" aria-label="Main navigation">
+        {% include "components/sidebar_nav.html" %}
+      </nav>
+
+      <!-- Bottom User Card + Logout -->
+      <div class="sidebar-user-card flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F7F9F8] border border-[#E2E8F0]">
+        {% if user.avatar %}
+          <img src="{% url 'accounts:user_avatar' user.pk %}" alt="{{ user.display_name }}" width="36" height="36" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#CBD5E1]" />
+        {% else %}
+          <div class="w-9 h-9 rounded-full bg-[#0F2A3D] text-white text-xs font-bold flex items-center justify-center shrink-0" title="{{ user.display_name }}">
+            {{ user.initials }}
+          </div>
+        {% endif %}
+        <div class="sidebar-user-meta flex-1 min-w-0">
+          <div class="text-[13px] font-bold text-[#0F2A3D] truncate">{{ user.display_name }}</div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-medium text-[#64748B] truncate">
+              {% if user.is_elder and user.elder_profile %}Code: {{ user.elder_profile.family_link_code }}{% else %}{{ user.get_role_display }}{% endif %}
+            </span>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="text-[11px] font-bold text-[#0F766E] hover:underline cursor-pointer">Sign out</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Right Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Slim Top Bar -->
+      <header class="h-[76px] bg-white border-b border-[#E2E8F0] px-8 flex items-center justify-between gap-4 sticky top-0 z-10">
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold text-[#0F2A3D] truncate leading-tight">{% block page_title %}CareNest{% endblock %}</h1>
+          <p class="text-[13px] text-[#64748B] truncate">{% block page_subtitle %}Independent Living Support{% endblock %}</p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          {% block topbar_actions %}{% endblock %}
+        </div>
+      </header>
+
+      <!-- Flash Messages -->
+      {% if messages %}
+        <div aria-live="polite" class="px-8 pt-5 flex flex-col gap-2">
+          {% for message in messages %}
+            <div class="px-4 py-3 rounded-xl border text-sm font-medium {% if message.tags == 'error' %}bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]{% elif message.tags == 'warning' %}bg-[#FFFBEB] border-[#FCD34D] text-[#92400E]{% else %}bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E]{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Page Content -->
+      <main id="main-content" class="flex-1 px-8 py-5">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{% static 'js/carenest.js' %}?v=3"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

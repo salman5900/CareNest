@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Helper Dashboard — CareNest{% endblock %}
+{% block page_title %}Welcome back, {{ user.first_name|default:user.display_name }}{% endblock %}
+{% block page_subtitle %}You have {{ pending_bookings|length }} pending booking request{{ pending_bookings|length|pluralize }} and {% if active_booking %}1 active visit{% else %}no active visit right now{% endif %}.{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+{% endblock %}
+
+{% block topbar_actions %}
+  {% if profile.verification_status == 'VERIFIED' %}
+    <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#F0FDF4] text-[#15803D]">Verified ID ✓</span>
+  {% elif profile.verification_status == 'REJECTED' %}
+    <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#F1F5F4] text-[#475569]">Verification Rejected</span>
+  {% else %}
+    <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#FFFBEB] text-[#B45309]">Pending Admin Review</span>
+  {% endif %}
+
+  <form method="post" action="{% url 'accounts:helper_profile' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="toggle_availability" />
+    <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+    <button type="submit" class="h-[38px] px-3.5 rounded-[10px] text-[13px] font-bold cursor-pointer {% if profile.is_available %}bg-[#0F766E] text-white{% else %}bg-white border border-[#CBD5E1] text-[#475569]{% endif %}">
+      {% if profile.is_available %}Available Now{% else %}Paused{% endif %}
+    </button>
+  </form>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+  {% if sos_notifications %}
+    <section class="bg-[#FEF2F2] border border-[#FECACA] rounded-2xl p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#FECACA]">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-[#DC2626] shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <h2 class="text-[15px] font-bold text-[#991B1B]">Nearby SOS Alerts</h2>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DC2626] text-white">{{ sos_notifications|length }} Active</span>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        {% for note in sos_notifications %}
+          <div class="bg-white border border-[#FECACA] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-[#991B1B]">{{ note.title }} <span class="text-xs font-medium text-[#64748B]">• {{ note.created_at|timesince }} ago</span></div>
+              <div class="text-xs text-[#7F1D1D] mt-0.5">{{ note.message }}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <form method="post" action="{% url 'safety:mark_notification_read' note.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+                <button type="submit" class="h-9 px-3.5 rounded-[10px] bg-white border border-[#CBD5E1] hover:bg-[#F1F5F4] text-[#0F2A3D] text-xs font-bold cursor-pointer transition-colors">
+                  Message Received
+                </button>
+              </form>
+              <a href="{% url 'safety:notifications' %}" class="h-9 px-3.5 rounded-[10px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold flex items-center transition-colors">
+                View Alert
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- KPI Strip -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white border border-[#E2E8F0] rounded-[14px] p-5">
+      <div class="text-xs font-bold text-[#64748B]">Pending Requests</div>
+      <div class="text-[28px] font-extrabold text-[#D97706] leading-tight mt-1">{{ pending_bookings|length }}</div>
+      <div class="text-xs text-[#64748B]">Needs your response</div>
+    </div>
+    <div class="bg-white border border-[#E2E8F0] rounded-[14px] p-5">
+      <div class="text-xs font-bold text-[#64748B]">Active Visits</div>
+      <div class="text-[28px] font-extrabold text-[#0F766E] leading-tight mt-1">{% if active_booking %}1{% else %}0{% endif %}</div>
+      <div class="text-xs text-[#64748B]">Assigned to you</div>
+    </div>
+    <div class="bg-white border border-[#E2E8F0] rounded-[14px] p-5">
+      <div class="text-xs font-bold text-[#64748B]">Completed Visits</div>
+      <div class="text-[28px] font-extrabold text-[#0F2A3D] leading-tight mt-1">{{ completed_count }}</div>
+      <div class="text-xs text-[#64748B]">Total verified visits</div>
+    </div>
+    <div class="bg-white border border-[#E2E8F0] rounded-[14px] p-5">
+      <div class="text-xs font-bold text-[#64748B]">Average Rating</div>
+      <div class="text-[28px] font-extrabold text-[#15803D] leading-tight mt-1">{{ profile.rating }} ★</div>
+      <div class="text-xs text-[#64748B]">Trusted local helper</div>
+    </div>
+  </section>
+
+  <!-- 2-Column Body Grid -->
+  <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+    <!-- Left: Pending Booking Requests (with Voice Note playback!) -->
+    <div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3.5">
+      <h2 class="text-[17px] font-bold text-[#0F2A3D]">Pending Booking Requests</h2>
+      {% for b in pending_bookings %}
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[15px] font-bold text-[#0F2A3D]">{{ b.elder.display_name }}</div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFFBEB] text-[#B45309]">{{ b.service_request.get_category_display }}</span>
+          </div>
+          <div class="text-[13px] font-medium text-[#334155]">{{ b.service_request.details|truncatechars:120 }}</div>
+          <div class="text-xs text-[#64748B]">{{ b.service_request.area }} • {{ b.service_request.preferred_time }}</div>
+          {% if b.service_request.voice_note %}
+            <div class="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-2.5 flex flex-col gap-1">
+              <span class="text-[11px] font-bold text-[#1D4ED8]">Voice Note from {{ b.elder.first_name }}</span>
+              <audio controls src="{% url 'assistance:download_voice_note' b.pk %}" class="w-full h-8"></audio>
+            </div>
+          {% endif %}
+          <div class="flex gap-2 pt-1">
+            <form method="post" action="{% url 'assistance:update_booking_status' b.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="ACCEPTED" />
+              <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+              <button type="submit" class="h-9 px-3.5 rounded-[10px] bg-[#0F766E] text-white text-xs font-bold cursor-pointer">Accept Request</button>
+            </form>
+            <form method="post" action="{% url 'assistance:update_booking_status' b.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="DECLINED" />
+              <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+              <button type="submit" class="h-9 px-3.5 rounded-[10px] bg-white border border-[#CBD5E1] text-[#475569] text-xs font-bold cursor-pointer">Decline</button>
+            </form>
+            <a href="{% url 'assistance:booking_detail' b.pk %}" class="h-9 px-3.5 rounded-[10px] bg-white border border-[#CBD5E1] text-[#0F2A3D] text-xs font-bold flex items-center">View Map</a>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-sm text-[#64748B]">No pending requests right now. Keep your availability turned on to receive visits.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Right: Active Visit & OpenStreetMap -->
+    <div class="bg-white border border-[#0F766E] rounded-2xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-[17px] font-bold text-[#0F2A3D]">Active Visit &amp; Map</h2>
+        {% if active_booking %}
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]">{{ active_booking.get_status_display }}</span>
+        {% endif %}
+      </div>
+
+      {% if active_booking %}
+        <div>
+          <div class="text-[15px] font-bold text-[#0F2A3D]">{{ active_booking.elder.display_name }} • {{ active_booking.service_request.get_category_display }}</div>
+          <div class="text-[13px] text-[#475569]">{{ active_booking.service_request.area }} • {{ active_booking.service_request.preferred_time }}</div>
+        </div>
+
+        {% if active_booking.service_request.voice_note %}
+          <div class="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-3 flex flex-col gap-1">
+            <span class="text-xs font-bold text-[#1D4ED8]">Voice Note from {{ active_booking.elder.first_name }}</span>
+            <audio controls src="{% url 'assistance:download_voice_note' active_booking.pk %}" class="w-full h-8"></audio>
+          </div>
+        {% endif %}
+
+        <div id="helper-visit-map" class="w-full h-[240px] rounded-xl border border-[#E2E8F0] bg-[#EEF4F2]"></div>
+
+        <div class="flex flex-wrap gap-2.5">
+          {% if active_booking.status == 'ACCEPTED' %}
+            <form method="post" action="{% url 'assistance:update_booking_status' active_booking.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="IN_PROGRESS" />
+              <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+              <button type="submit" class="h-10 px-5 rounded-[10px] bg-[#0F766E] text-white text-[13px] font-bold cursor-pointer">Start Visit</button>
+            </form>
+          {% endif %}
+          <form method="post" action="{% url 'assistance:update_booking_status' active_booking.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="COMPLETED" />
+            <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+            <button type="submit" class="h-10 px-5 rounded-[10px] bg-[#0F2A3D] text-white text-[13px] font-bold cursor-pointer">Mark Visit Completed</button>
+          </form>
+          <a href="{% url 'assistance:booking_detail' active_booking.pk %}" class="h-10 px-4 rounded-[10px] bg-white border border-[#CBD5E1] text-[#0F2A3D] text-[13px] font-bold flex items-center">Open Full Details</a>
+        </div>
+      {% else %}
+        <p class="text-sm text-[#64748B]">Accept a pending booking request on the left to view the Elder's location on the map.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {% if active_booking %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+      (function () {
+        const homeLat = {{ active_booking.elder.elder_profile.home_lat|default:12.9716 }};
+        const homeLng = {{ active_booking.elder.elder_profile.home_lng|default:77.6412 }};
+        const helperLat = {{ active_booking.current_lat|default:12.9632 }};
+        const helperLng = {{ active_booking.current_lng|default:77.6295 }};
+        const map = L.map("helper-visit-map");
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "Tiles &copy; Esri",
+          maxZoom: 19,
+        }).addTo(map);
+        const hPin = L.circleMarker([homeLat, homeLng], { radius: 9, color: "#fff", weight: 3, fillColor: "#1D4ED8", fillOpacity: 1 }).addTo(map).bindPopup("{{ active_booking.elder.display_name }}");
+        const mPin = L.circleMarker([helperLat, helperLng], { radius: 9, color: "#fff", weight: 3, fillColor: "#0F766E", fillOpacity: 1 }).addTo(map).bindPopup("You ({{ user.display_name }})");
+        L.polyline([[helperLat, helperLng], [homeLat, homeLng]], { color: "#0F766E", weight: 3, dashArray: "6 6" }).addTo(map);
+        map.fitBounds(L.featureGroup([hPin, mPin]).getBounds().pad(0.35));
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

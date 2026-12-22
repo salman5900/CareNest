@@ -1,0 +1,219 @@
+/* CareNest Design Tokens & Accessible Shell Styles
+ * Mirrors the approved Figma file (CareNest — Independent Living Support).
+ * Light mode palette: Warm off-white canvas, deep slate navy ink, trustworthy teal,
+ * amber reminders, and crimson reserved exclusively for Emergency SOS.
+ */
+
+:root {
+  --bg-canvas: #F7F9F8;
+  --bg-surface: #FFFFFF;
+  --bg-muted: #F1F5F4;
+  --border-default: #E2E8F0;
+  --text-primary: #0F2A3D;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --brand-teal: #0F766E;
+  --brand-teal-dark: #115E59;
+  --brand-teal-soft: #F0FDFA;
+  --brand-teal-border: #99F6E4;
+  --status-amber: #D97706;
+  --status-amber-soft: #FFFBEB;
+  --status-green: #15803D;
+  --status-green-soft: #F0FDF4;
+  --status-blue: #1D4ED8;
+  --status-blue-soft: #EFF6FF;
+  --status-sos: #DC2626;
+  --status-sos-dark: #B91C1C;
+  --status-sos-soft: #FEF2F2;
+  --status-sos-border: #FECACA;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Collapsible Left Sidebar Shell (264px open <-> 80px closed) */
+.app-sidebar {
+  width: 264px;
+  min-width: 264px;
+  transition: width 180ms ease, min-width 180ms ease;
+}
+
+.sidebar-collapsed .app-sidebar {
+  width: 80px;
+  min-width: 80px;
+  padding-left: 14px;
+  padding-right: 14px;
+  align-items: center;
+}
+
+.sidebar-collapsed .sidebar-text,
+.sidebar-collapsed .sidebar-role-badge,
+.sidebar-collapsed .sidebar-user-meta {
+  display: none;
+}
+
+.sidebar-collapsed .sidebar-top-row {
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sidebar-collapsed .sidebar-brand-row {
+  justify-content: center;
+}
+
+.sidebar-collapsed .sidebar-nav-item {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+  width: 46px;
+  height: 44px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sidebar-collapsed .sidebar-toggle-btn {
+  width: 42px;
+  height: 36px;
+  padding: 0;
+  background-color: var(--brand-teal-soft);
+  border-color: var(--brand-teal-border);
+  color: var(--brand-teal);
+}
+
+.sidebar-collapsed .icon-collapse { display: none; }
+.icon-expand { display: none; }
+.sidebar-collapsed .icon-expand { display: block; }
+
+.sidebar-collapsed .sidebar-user-card {
+  justify-content: center;
+  padding: 8px;
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Role tabs on Login/Register screen */
+.role-tab {
+  color: var(--text-secondary);
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+.role-tab.active {
+  background: #FFFFFF;
+  color: var(--brand-teal);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(15, 42, 61, 0.08);
+  border: 1px solid var(--border-default);
+}
+
+/* Subtle pulse for active Web Speech API mic */
+.is-listening {
+  box-shadow: 0 0 0 6px rgba(15, 118, 110, 0.22);
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid var(--brand-teal);
+  outline-offset: 2px;
+}
+
+/* Hover-only SOS Tooltip positioned cleanly to the left of the button */
+.sos-tooltip-wrap {
+  position: relative;
+}
+
+.sos-tooltip {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 264px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: #0F2A3D;
+  color: #F8FAFC;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 10px 25px rgba(15, 42, 61, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 140ms ease, visibility 140ms ease;
+  z-index: 40;
+}
+
+.sos-tooltip::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-left-color: #0F2A3D;
+}
+
+.sos-tooltip-title {
+  font-weight: 700;
+  color: #FECACA;
+  margin-bottom: 2px;
+}
+
+.sos-tooltip-wrap:hover .sos-tooltip,
+.sos-tooltip-wrap button:focus-visible + .sos-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .role-tab {
+    transition: none;
+  }
+}
+
+/* Responsive fallback for small screens */
+@media (max-width: 900px) {
+  .app-sidebar {
+    width: 80px;
+    min-width: 80px;
+    padding-left: 12px;
+    padding-right: 12px;
+    align-items: center;
+  }
+  .app-sidebar .sidebar-text,
+  .app-sidebar .sidebar-role-badge,
+  .app-sidebar .sidebar-user-meta {
+    display: none;
+  }
+  .app-sidebar .sidebar-top-row {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .app-sidebar .sidebar-brand-row {
+    justify-content: center;
+  }
+  .app-sidebar .sidebar-nav-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    width: 46px;
+    height: 44px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .app-sidebar .icon-collapse { display: none; }
+  .app-sidebar .icon-expand { display: block; }
+  .app-sidebar .sidebar-user-card {
+    justify-content: center;
+    padding: 8px;
+    background: transparent;
+    border-color: transparent;
+  }
+}

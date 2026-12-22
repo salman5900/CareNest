@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Users & Roles — CareNest{% endblock %}
+{% block page_title %}Users &amp; Roles{% endblock %}
+{% block page_subtitle %}Overview of every registered Elder, Helper, Family Member, and Admin account.{% endblock %}
+
+{% block content %}
+<div class="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-xs font-bold text-[#64748B]">
+        <tr>
+          <th class="px-5 py-3">Name</th>
+          <th class="px-5 py-3">Email</th>
+          <th class="px-5 py-3">Role</th>
+          <th class="px-5 py-3">Area</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#E2E8F0]">
+        {% for u in users %}
+          <tr>
+            <td class="px-5 py-3 font-bold text-[#0F2A3D]">{{ u.display_name }}</td>
+            <td class="px-5 py-3 text-[#475569]">{{ u.email }}</td>
+            <td class="px-5 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F1F5F4] text-[#0F2A3D]">{{ u.get_role_display }}</span></td>
+            <td class="px-5 py-3 text-[#64748B]">{{ u.area|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

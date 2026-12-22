@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Elder Dashboard — CareNest{% endblock %}
+{% block page_title %}Good morning, {{ user.first_name|default:user.display_name }}{% endblock %}
+{% block page_subtitle %}{{ today_label }} • {% if due_count %}{{ due_count }} medicine{{ due_count|pluralize }} due now.{% else %}Everything looks calm today.{% endif %}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'assistance:request_help' %}?created_via=VOICE" class="h-10 px-3.5 rounded-[10px] bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] text-[13px] font-bold flex items-center gap-1.5 hover:bg-[#CCFBF1]">
+    Voice Request
+  </a>
+  <a href="{% url 'safety:notifications' %}" aria-label="Notifications" class="w-10 h-10 rounded-[10px] bg-[#F7F9F8] border border-[#E2E8F0] flex items-center justify-center relative" title="Notifications">
+    <svg class="w-[18px] h-[18px] text-[#0F2A3D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    {% if unread_notifications_count %}<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#0F766E] text-white text-[10px] font-bold flex items-center justify-center">{{ unread_notifications_count }}</span>{% endif %}
+  </a>
+  <form method="post" action="{% url 'safety:trigger_sos' %}" data-sos-form="1" class="sos-tooltip-wrap">
+    {% csrf_token %}
+    <input type="hidden" name="lat" value="" /><input type="hidden" name="lng" value="" />
+    <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+    <button type="submit" aria-describedby="sos-tooltip"
+            class="h-10 px-4 rounded-[10px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[13px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors">
+      <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>SOS Emergency</span>
+    </button>
+    <div id="sos-tooltip" role="tooltip" class="sos-tooltip">
+      <div class="sos-tooltip-title">Instant Emergency Alert</div>
+      <div>Shares your live location with <strong>{{ family_links|length }} linked family member{{ family_links|length|pluralize }}</strong> and CareNest Admins.</div>
+    </div>
+  </form>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+  <!-- 3-Column Quick Action Row -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <a href="{% url 'assistance:request_help' %}?category=GROCERIES" class="bg-white border border-[#E2E8F0] hover:border-[#0F766E] rounded-[14px] p-4 flex items-center gap-3.5 transition-colors">
+      <div class="w-11 h-11 rounded-xl bg-[#F0FDFA] text-[#0F766E] flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+      <div>
+        <div class="text-[15px] font-bold text-[#0F2A3D]">Grocery Shopping</div>
+        <div class="text-xs text-[#64748B]">Request local essentials pickup</div>
+      </div>
+    </a>
+    <a href="{% url 'assistance:request_help' %}?category=MEDICINE" class="bg-white border border-[#E2E8F0] hover:border-[#1D4ED8] rounded-[14px] p-4 flex items-center gap-3.5 transition-colors">
+      <div class="w-11 h-11 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+      </div>
+      <div>
+        <div class="text-[15px] font-bold text-[#0F2A3D]">Medicine Pickup</div>
+        <div class="text-xs text-[#64748B]">Collect prescriptions from pharmacy</div>
+      </div>
+    </a>
+    <a href="{% url 'assistance:request_help' %}?created_via=VOICE" class="bg-white border border-[#E2E8F0] hover:border-[#D97706] rounded-[14px] p-4 flex items-center gap-3.5 transition-colors">
+      <div class="w-11 h-11 rounded-xl bg-[#FFFBEB] text-[#D97706] flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      </div>
+      <div>
+        <div class="text-[15px] font-bold text-[#0F2A3D]">Speak a Request</div>
+        <div class="text-xs text-[#64748B]">Use your voice — no typing needed</div>
+      </div>
+    </a>
+  </section>
+
+  <!-- 2-Column Body Grid -->
+  <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+    <!-- Left: Today's Medicines + Appointment -->
+    <div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-[17px] font-bold text-[#0F2A3D]">Today's Medicines</h2>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFFBEB] text-[#B45309]">
+          {% if due_count %}{{ due_count }} Due Now{% else %}All On Track{% endif %}
+        </span>
+      </div>
+
+      {% for row in med_rows %}
+        <div class="rounded-xl px-4 py-3 flex items-center justify-between gap-3 border {% if row.today_status == 'DUE' %}bg-[#FFFBEB] border-[#FCD34D]{% else %}bg-[#F8FAFC] border-[#E2E8F0]{% endif %}">
+          <div>
+            <div class="text-sm font-bold text-[#0F2A3D]">{{ row.medicine.name }}</div>
+            <div class="text-xs text-[#475569]">{{ row.medicine.dosage }} • {{ row.medicine.scheduled_time|time:"h:i A" }}</div>
+          </div>
+          {% if row.today_status == "TAKEN" %}
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F0FDF4] text-[#15803D]">Taken ✓</span>
+          {% elif row.today_status == "MISSED" %}
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFFBEB] border border-[#FCD34D] text-[#B45309]">Missed</span>
+          {% elif row.today_status == "DUE" %}
+            <form method="post" action="{% url 'health:log_dose' row.medicine.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="TAKEN" />
+              <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+              <button type="submit" class="h-8 px-3 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold cursor-pointer">Mark Taken</button>
+            </form>
+          {% else %}
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#EFF6FF] text-[#1D4ED8]">Upcoming</span>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="text-sm text-[#64748B]">No medicines scheduled yet. <a href="{% url 'health:medicines' %}" class="text-[#0F766E] font-bold hover:underline">Add one →</a></p>
+      {% endfor %}
+
+      {% if next_appointment %}
+        <div class="mt-1 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[13px] font-bold text-[#0F2A3D]">Next Appointment • {{ next_appointment.doctor_name }}</div>
+            <div class="text-xs text-[#475569]">{{ next_appointment.hospital }} • {{ next_appointment.date_time|date:"D, h:i A" }}</div>
+          </div>
+          <a href="{% url 'health:appointments' %}" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-[#99F6E4] text-[#0F766E]">View</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Active Helper Booking -->
+    <div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-[17px] font-bold text-[#0F2A3D]">Active Helper Booking</h2>
+        {% if active_booking %}
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]">{{ active_booking.get_status_display }}</span>
+        {% endif %}
+      </div>
+
+      {% if active_booking %}
+        <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-full bg-[#0F766E] text-white text-sm font-bold flex items-center justify-center shrink-0">
+            {{ active_booking.helper.initials }}
+          </div>
+          <div>
+            <div class="text-[15px] font-bold text-[#0F2A3D]">{{ active_booking.helper.display_name }} • Verified Helper</div>
+            <div class="text-xs text-[#475569]">{{ active_booking.service_request.get_category_display }} • {{ active_booking.service_request.area }} • ★ {{ active_booking.helper.helper_profile.rating }}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="py-2 rounded-lg text-xs font-bold {% if active_booking.step_index >= 1 %}bg-[#0F766E] text-white{% else %}bg-[#F1F5F4] text-[#64748B]{% endif %}">1. Requested</div>
+          <div class="py-2 rounded-lg text-xs font-bold {% if active_booking.step_index >= 2 %}bg-[#0F766E] text-white{% else %}bg-[#F1F5F4] text-[#64748B]{% endif %}">2. Accepted</div>
+          <div class="py-2 rounded-lg text-xs font-bold {% if active_booking.step_index >= 3 %}bg-[#0F766E] text-white{% else %}bg-[#F1F5F4] text-[#64748B]{% endif %}">3. In Progress</div>
+          <div class="py-2 rounded-lg text-xs font-bold {% if active_booking.step_index >= 4 %}bg-[#0F766E] text-white{% else %}bg-[#F1F5F4] text-[#64748B]{% endif %}">4. Completed</div>
+        </div>
+
+        <p class="text-[13px] text-[#475569]">Linked Family Members can see {{ active_booking.helper.first_name }}'s live visit location on the map until this visit is marked Completed.</p>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <a href="{% url 'assistance:booking_detail' active_booking.pk %}" class="h-10 px-4 rounded-[10px] bg-[#0F2A3D] text-white text-[13px] font-bold flex items-center">Open Booking Details</a>
+          {% if active_booking.helper.phone %}
+            <a href="tel:{{ active_booking.helper.phone }}" class="h-10 px-4 rounded-[10px] bg-white border border-[#CBD5E1] text-[#0F2A3D] text-[13px] font-bold flex items-center">Call Helper</a>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-6 text-center flex flex-col items-center gap-3">
+          <p class="text-sm text-[#475569]">You have no active helper visits right now.</p>
+          <a href="{% url 'assistance:request_help' %}" class="h-10 px-5 rounded-[10px] bg-[#0F766E] text-white text-sm font-bold flex items-center">Request a Helper</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

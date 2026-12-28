@@ -7,16 +7,34 @@
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
   {% if user.is_elder %}
     <section class="xl:col-span-4 bg-white border border-[#E2E8F0] rounded-2xl p-6">
-      <h2 class="text-base font-bold text-[#0F2A3D] mb-4">Upload Record</h2>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-[#0F2A3D]">{% if editing %}Edit Record{% else %}Upload Record{% endif %}</h2>
+        {% if editing %}<a href="{% url 'health:records' %}" class="text-xs font-bold text-[#64748B] hover:underline">Cancel</a>{% endif %}
+      </div>
       <form method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
         {% csrf_token %}
-        <input name="title" required placeholder="Blood Test Report" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
-        <select name="record_type" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm">
-          {% for val, label in record_types %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
-        </select>
-        <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png" class="text-xs" />
-        <textarea name="notes" rows="2" placeholder="Optional notes" class="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm"></textarea>
-        <button type="submit" class="h-11 rounded-[10px] bg-[#0F766E] text-white text-sm font-bold cursor-pointer">Upload Securely</button>
+        {% if editing %}<input type="hidden" name="record_id" value="{{ editing.pk }}" />{% endif %}
+        <div class="flex flex-col gap-1">
+          <label for="rec-title" class="text-xs font-bold text-[#0F2A3D]">Record Title</label>
+          <input id="rec-title" name="title" required value="{{ editing.title|default:'' }}" placeholder="e.g. Blood Test Report" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="rec-type" class="text-xs font-bold text-[#0F2A3D]">Type</label>
+          <select id="rec-type" name="record_type" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm">
+            {% for val, label in record_types %}
+              <option value="{{ val }}" {% if editing and editing.record_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="rec-file" class="text-xs font-bold text-[#0F2A3D]">File {% if editing %}(Optional — keep current){% else %}(PDF, JPG, or PNG){% endif %}</label>
+          <input id="rec-file" type="file" name="file" {% if not editing %}required{% endif %} accept=".pdf,.jpg,.jpeg,.png" class="text-xs file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#0F2A3D] file:text-white file:font-bold file:cursor-pointer" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="rec-notes" class="text-xs font-bold text-[#0F2A3D]">Notes (Optional)</label>
+          <textarea id="rec-notes" name="notes" rows="2" placeholder="e.g. Prescribed by Dr. Menon" class="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm">{{ editing.notes|default:'' }}</textarea>
+        </div>
+        <button type="submit" class="h-11 rounded-[10px] bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-bold cursor-pointer">{% if editing %}Update Record{% else %}Upload Securely{% endif %}</button>
       </form>
     </section>
   {% endif %}
@@ -24,12 +42,19 @@
   <section class="{% if user.is_elder %}xl:col-span-8{% else %}xl:col-span-12{% endif %} bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3">
     <h2 class="text-base font-bold text-[#0F2A3D]">Saved Records</h2>
     {% for r in records %}
-      <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="text-sm font-bold text-[#0F2A3D]">{{ r.title }}</div>
           <div class="text-xs text-[#64748B]">{{ r.get_record_type_display }} • {{ r.elder.display_name }} • {{ r.uploaded_at|date:"d M Y" }}</div>
+          {% if r.notes %}<div class="text-xs text-[#475569] mt-0.5">{{ r.notes }}</div>{% endif %}
         </div>
-        <a href="{% url 'health:download_record' r.pk %}" class="h-9 px-3.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold flex items-center hover:underline">Download</a>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="{% url 'health:download_record' r.pk %}" class="h-8 px-3 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold flex items-center hover:underline">Download</a>
+          {% if user.is_elder %}
+            <a href="?edit={{ r.pk }}" class="h-8 px-3 rounded-lg bg-white border border-[#CBD5E1] text-[#0F2A3D] text-xs font-bold flex items-center">Edit</a>
+            <form method="post" action="{% url 'health:delete_record' r.pk %}">{% csrf_token %}<button class="h-8 px-3 rounded-lg bg-white border border-[#CBD5E1] text-[#64748B] text-xs font-bold cursor-pointer">Delete</button></form>
+          {% endif %}
+        </div>
       </div>
     {% empty %}
       <p class="text-sm text-[#64748B]">No health records uploaded yet.</p>

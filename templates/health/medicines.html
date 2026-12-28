@@ -7,13 +7,26 @@
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
   {% if user.is_elder %}
     <section class="xl:col-span-4 bg-white border border-[#E2E8F0] rounded-2xl p-6">
-      <h2 class="text-base font-bold text-[#0F2A3D] mb-4">Add Medicine</h2>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-[#0F2A3D]">{% if editing %}Edit Medicine{% else %}Add Medicine{% endif %}</h2>
+        {% if editing %}<a href="{% url 'health:medicines' %}" class="text-xs font-bold text-[#64748B] hover:underline">Cancel</a>{% endif %}
+      </div>
       <form method="post" class="flex flex-col gap-3">
         {% csrf_token %}
-        <input name="name" required placeholder="Medicine name (e.g. Amlodipine 5mg)" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
-        <input name="dosage" required placeholder="1 tablet after breakfast" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
-        <input name="scheduled_time" type="time" required class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
-        <button type="submit" class="h-11 rounded-[10px] bg-[#0F766E] text-white text-sm font-bold cursor-pointer">Save Reminder</button>
+        {% if editing %}<input type="hidden" name="medicine_id" value="{{ editing.pk }}" />{% endif %}
+        <div class="flex flex-col gap-1">
+          <label for="med-name" class="text-xs font-bold text-[#0F2A3D]">Medicine Name</label>
+          <input id="med-name" name="name" required value="{{ editing.name|default:'' }}" placeholder="e.g. Amlodipine 5mg" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="med-dosage" class="text-xs font-bold text-[#0F2A3D]">How to Take</label>
+          <input id="med-dosage" name="dosage" value="{{ editing.dosage|default:'1 tablet after breakfast' }}" placeholder="1 tablet after breakfast" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="med-time" class="text-xs font-bold text-[#0F2A3D]">Daily Time</label>
+          <input id="med-time" name="scheduled_time" type="time" required value="{{ default_time }}" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+        </div>
+        <button type="submit" class="h-11 rounded-[10px] bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-bold cursor-pointer">{% if editing %}Update Medicine{% else %}Save Reminder{% endif %}</button>
       </form>
     </section>
   {% endif %}
@@ -26,7 +39,7 @@
           <div class="text-sm font-bold text-[#0F2A3D]">{{ row.medicine.name }} {% if not user.is_elder %}<span class="text-xs font-medium text-[#64748B]">• {{ row.medicine.elder.display_name }}</span>{% endif %}</div>
           <div class="text-xs text-[#475569]">{{ row.medicine.dosage }} • {{ row.medicine.scheduled_time|time:"h:i A" }}</div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           {% if row.today_status == 'TAKEN' %}
             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F0FDF4] text-[#15803D]">Taken ✓</span>
           {% elif row.today_status == 'MISSED' %}
@@ -34,9 +47,13 @@
           {% else %}
             <span class="px-2.5 py-1 rounded-full text-xs font-bold {% if row.today_status == 'DUE' %}bg-[#FFFBEB] text-[#B45309]{% else %}bg-[#EFF6FF] text-[#1D4ED8]{% endif %}">{{ row.today_status|title }}</span>
           {% endif %}
-          {% if user.is_elder and row.today_status != 'TAKEN' %}
-            <form method="post" action="{% url 'health:log_dose' row.medicine.pk %}">{% csrf_token %}<input type="hidden" name="status" value="TAKEN" /><button class="h-8 px-3 rounded-lg bg-[#0F766E] text-white text-xs font-bold cursor-pointer">Taken</button></form>
-            <form method="post" action="{% url 'health:log_dose' row.medicine.pk %}">{% csrf_token %}<input type="hidden" name="status" value="MISSED" /><button class="h-8 px-3 rounded-lg bg-white border border-[#FCD34D] text-[#B45309] text-xs font-bold cursor-pointer">Missed</button></form>
+          {% if user.is_elder %}
+            {% if row.today_status != 'TAKEN' %}
+              <form method="post" action="{% url 'health:log_dose' row.medicine.pk %}">{% csrf_token %}<input type="hidden" name="status" value="TAKEN" /><button class="h-8 px-3 rounded-lg bg-[#0F766E] text-white text-xs font-bold cursor-pointer">Taken</button></form>
+              <form method="post" action="{% url 'health:log_dose' row.medicine.pk %}">{% csrf_token %}<input type="hidden" name="status" value="MISSED" /><button class="h-8 px-3 rounded-lg bg-white border border-[#FCD34D] text-[#B45309] text-xs font-bold cursor-pointer">Missed</button></form>
+            {% endif %}
+            <a href="?edit={{ row.medicine.pk }}" class="h-8 px-3 rounded-lg bg-white border border-[#CBD5E1] text-[#0F2A3D] text-xs font-bold flex items-center">Edit</a>
+            <form method="post" action="{% url 'health:delete_medicine' row.medicine.pk %}">{% csrf_token %}<button class="h-8 px-3 rounded-lg bg-white border border-[#CBD5E1] text-[#64748B] text-xs font-bold cursor-pointer">Delete</button></form>
           {% endif %}
         </div>
       </div>

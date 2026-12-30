@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Appointments — CareNest{% endblock %}
 {% block page_title %}Hospital Appointments{% endblock %}
 {% block page_subtitle %}Keep track of upcoming doctor visits and checkups.{% endblock %}
@@ -6,36 +7,95 @@
 {% block content %}
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
   {% if user.is_elder %}
-    <section class="xl:col-span-4 bg-white border border-[#E2E8F0] rounded-2xl p-6">
+    <section class="xl:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-6">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-base font-bold text-[#0F2A3D]">{% if editing %}Edit Appointment{% else %}Add Appointment{% endif %}</h2>
         {% if editing %}<a href="{% url 'health:appointments' %}" class="text-xs font-bold text-[#64748B] hover:underline">Cancel</a>{% endif %}
       </div>
-      <form method="post" class="flex flex-col gap-3">
+      <form method="post" class="flex flex-col gap-3.5">
         {% csrf_token %}
         {% if editing %}<input type="hidden" name="appointment_id" value="{{ editing.pk }}" />{% endif %}
+
         <div class="flex flex-col gap-1">
           <label for="appt-doctor" class="text-xs font-bold text-[#0F2A3D]">Doctor Name</label>
           <input id="appt-doctor" name="doctor_name" required value="{{ editing.doctor_name|default:'' }}" placeholder="e.g. Dr. Kavita Menon" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
         </div>
+
         <div class="flex flex-col gap-1">
           <label for="appt-hospital" class="text-xs font-bold text-[#0F2A3D]">Hospital or Clinic</label>
           <input id="appt-hospital" name="hospital" required value="{{ editing.hospital|default:'' }}" placeholder="e.g. City Care Clinic" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
         </div>
-        <div class="flex flex-col gap-1">
-          <label for="appt-dt" class="text-xs font-bold text-[#0F2A3D]">Date &amp; Time</label>
-          <input id="appt-dt" name="date_time" type="datetime-local" required value="{{ default_dt }}" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
+
+        <!-- Elderly-Friendly 3-Step Date & Time Picker (no buggy native datetime-local) -->
+        <div class="flex flex-col gap-1.5" data-carenest-dt-picker>
+          <label class="text-xs font-bold text-[#0F2A3D]">Date &amp; Time</label>
+          <input type="hidden" name="date_time" data-dt-hidden value="{{ default_dt }}" />
+
+          <button type="button" data-dt-trigger aria-expanded="false"
+                  class="h-12 px-4 rounded-[10px] bg-[#F0FDFA] border border-[#99F6E4] hover:border-[#0F766E] text-left flex items-center justify-between gap-2 cursor-pointer transition-colors">
+            <span data-dt-display class="text-sm font-bold text-[#0F2A3D]">Choose date &amp; time</span>
+            <span class="text-xs font-bold text-[#0F766E] shrink-0">Tap to change</span>
+          </button>
+
+          <div data-dt-panel class="dt-panel hidden flex flex-col gap-3 mt-1">
+            <!-- 3-Step Tabs -->
+            <div class="grid grid-cols-3 gap-1 bg-[#F1F5F4] p-1 rounded-[10px]" role="tablist">
+              <button type="button" role="tab" data-dt-tab="1" class="dt-tab active">1. Day</button>
+              <button type="button" role="tab" data-dt-tab="2" class="dt-tab">2. Hour</button>
+              <button type="button" role="tab" data-dt-tab="3" class="dt-tab">3. Minute</button>
+            </div>
+
+            <!-- Step 1: Day Calendar -->
+            <div data-dt-pane="1" class="flex flex-col gap-2.5">
+              <div class="flex items-center gap-2">
+                <button type="button" data-dt-quick="0" class="flex-1 h-9 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] text-xs font-bold cursor-pointer">Today</button>
+                <button type="button" data-dt-quick="1" class="flex-1 h-9 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] text-xs font-bold cursor-pointer">Tomorrow</button>
+              </div>
+              <div class="flex items-center justify-between px-1">
+                <button type="button" data-dt-prev aria-label="Previous month" class="w-9 h-9 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] font-bold text-[#0F2A3D] cursor-pointer">‹</button>
+                <span data-dt-cal-title class="text-sm font-bold text-[#0F2A3D]"></span>
+                <button type="button" data-dt-next aria-label="Next month" class="w-9 h-9 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] font-bold text-[#0F2A3D] cursor-pointer">›</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#64748B]">
+                <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+              </div>
+              <div data-dt-cal-grid class="grid grid-cols-7 gap-1"></div>
+            </div>
+
+            <!-- Step 2: Hour + AM/PM Wheel -->
+            <div data-dt-pane="2" class="hidden flex flex-col gap-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-dt-period="AM" class="dt-period-btn">AM (Morning)</button>
+                <button type="button" data-dt-period="PM" class="dt-period-btn">PM (Afternoon / Eve)</button>
+              </div>
+              <div data-dt-hour-grid class="grid grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Step 3: Minute Wheel -->
+            <div data-dt-pane="3" class="hidden flex flex-col gap-2.5">
+              <div class="text-xs font-medium text-[#475569] text-center">Tap the minutes below, then confirm.</div>
+              <div data-dt-min-grid class="grid grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Live Selected Preview + Done -->
+            <div class="pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
+              <span data-dt-preview class="text-xs font-bold text-[#0F2A3D]"></span>
+              <button type="button" data-dt-done class="h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold cursor-pointer shrink-0">Confirm</button>
+            </div>
+          </div>
         </div>
+
         <div class="flex flex-col gap-1">
           <label for="appt-purpose" class="text-xs font-bold text-[#0F2A3D]">Reason (Optional)</label>
           <input id="appt-purpose" name="purpose" value="{{ editing.purpose|default:'' }}" placeholder="e.g. Routine checkup" class="h-11 px-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] text-sm" />
         </div>
+
         <button type="submit" class="h-11 rounded-[10px] bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-bold cursor-pointer">{% if editing %}Update Appointment{% else %}Save Appointment{% endif %}</button>
       </form>
     </section>
   {% endif %}
 
-  <section class="{% if user.is_elder %}xl:col-span-8{% else %}xl:col-span-12{% endif %} bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3">
+  <section class="{% if user.is_elder %}xl:col-span-7{% else %}xl:col-span-12{% endif %} bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col gap-3">
     <h2 class="text-base font-bold text-[#0F2A3D]">Upcoming Visits</h2>
     {% for a in appointments %}
       <div class="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -56,4 +116,8 @@
     {% endfor %}
   </section>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/datetime-picker.js' %}?v=1"></script>
 {% endblock %}

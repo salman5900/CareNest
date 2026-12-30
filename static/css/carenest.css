@@ -177,23 +177,109 @@ body {
   }
 }
 
-/* Elderly-Friendly 3-Step Date & Time Picker */
-.dt-panel {
+/* Elderly-Friendly 3-Step Date & Time Picker Popup Modal
+ * Explicit CSS grids guarantee crisp alignment even without recompiling Tailwind.
+ */
+.dt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(15, 42, 61, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.dt-modal-backdrop.hidden {
+  display: none;
+}
+
+.dt-modal-card {
+  width: 100%;
+  max-width: 392px;
   background: #FFFFFF;
   border: 1px solid var(--border-default);
-  border-radius: 14px;
-  padding: 12px;
-  box-shadow: 0 8px 24px rgba(15, 42, 61, 0.08);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(15, 42, 61, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: dtPopIn 160ms ease-out;
+}
+
+@keyframes dtPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.dt-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dt-modal-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.dt-modal-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+.dt-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background: #F8FAFC;
+  color: var(--text-secondary);
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dt-close-btn:hover {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.dt-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--bg-muted);
+  padding: 4px;
+  border-radius: 12px;
 }
 
 .dt-tab {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  padding: 8px 6px;
-  border-radius: 8px;
+  padding: 9px 6px;
+  border-radius: 9px;
   border: 1px solid transparent;
+  background: transparent;
   cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .dt-tab.active {
@@ -201,45 +287,124 @@ body {
   color: var(--brand-teal);
   font-weight: 700;
   border-color: var(--brand-teal-border);
-  box-shadow: 0 1px 2px rgba(15, 42, 61, 0.06);
+  box-shadow: 0 1px 3px rgba(15, 42, 61, 0.08);
+}
+
+.dt-quick-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dt-quick-btn {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--brand-teal-border);
+  background: var(--brand-teal-soft);
+  color: var(--brand-teal);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dt-quick-btn:hover {
+  background: #CCFBF1;
+}
+
+.dt-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.dt-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border-default);
+  background: #F8FAFC;
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dt-nav-btn:hover {
+  background: var(--brand-teal-soft);
+  border-color: var(--brand-teal-border);
+  color: var(--brand-teal);
+}
+
+.dt-cal-weekdays,
+.dt-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.dt-cal-weekdays {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 2px 0;
 }
 
 .dt-day-btn {
-  height: 36px;
-  border-radius: 8px;
+  height: 38px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
   background: #F8FAFC;
   border: 1px solid transparent;
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .dt-day-btn:hover {
   background: var(--brand-teal-soft);
   border-color: var(--brand-teal-border);
+  color: var(--brand-teal);
 }
 
 .dt-day-btn.active {
   background: var(--brand-teal);
   color: #FFFFFF;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.dt-period-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dt-hour-grid,
+.dt-min-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .dt-wheel-btn {
-  height: 40px;
-  border-radius: 10px;
-  font-size: 14px;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-primary);
   background: #F8FAFC;
   border: 1px solid var(--border-default);
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .dt-wheel-btn:hover {
   background: var(--brand-teal-soft);
   border-color: var(--brand-teal-border);
+  color: var(--brand-teal);
 }
 
 .dt-wheel-btn.active {
@@ -249,8 +414,8 @@ body {
 }
 
 .dt-period-btn {
-  height: 40px;
-  border-radius: 10px;
+  height: 42px;
+  border-radius: 11px;
   font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
@@ -263,6 +428,54 @@ body {
   background: #0F2A3D;
   color: #FFFFFF;
   border-color: #0F2A3D;
+}
+
+.dt-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dt-pane.hidden {
+  display: none;
+}
+
+.dt-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dt-preview {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dt-confirm-btn {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: none;
+  background: var(--brand-teal);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dt-confirm-btn:hover {
+  background: var(--brand-teal-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-modal-card {
+    animation: none;
+  }
 }
 
 /* Responsive fallback for small screens */

@@ -175,17 +175,37 @@
       });
     }
 
+    function openModal() {
+      renderCalendar();
+      renderHours();
+      renderMinutes();
+      showStep(1);
+      panel.classList.remove("hidden");
+      triggerBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeModal() {
+      panel.classList.add("hidden");
+      triggerBtn.setAttribute("aria-expanded", "false");
+    }
+
     // Wire events
     triggerBtn.addEventListener("click", function () {
-      const opening = panel.classList.contains("hidden");
-      panel.classList.toggle("hidden", !opening);
-      triggerBtn.setAttribute("aria-expanded", String(opening));
-      if (opening) {
-        renderCalendar();
-        renderHours();
-        renderMinutes();
-        showStep(1);
-      }
+      if (panel.classList.contains("hidden")) openModal();
+      else closeModal();
+    });
+
+    const closeBtn = panel.querySelector("[data-dt-close]");
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+
+    // Click outside modal card closes popup
+    panel.addEventListener("click", function (event) {
+      if (event.target === panel) closeModal();
+    });
+
+    // Escape key closes popup
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !panel.classList.contains("hidden")) closeModal();
     });
 
     tabBtns.forEach(function (btn) {
@@ -245,8 +265,7 @@
     if (doneBtn) {
       doneBtn.addEventListener("click", function () {
         syncOutput();
-        panel.classList.add("hidden");
-        triggerBtn.setAttribute("aria-expanded", "false");
+        closeModal();
       });
     }
 
